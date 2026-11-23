@@ -440,7 +440,7 @@ pub struct Phi {
     pub res: VarId,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Operand {
     Var(VarId),
     I64(i64),

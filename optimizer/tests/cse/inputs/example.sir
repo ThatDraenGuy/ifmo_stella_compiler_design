@@ -1,0 +1,22 @@
+stella-ir 1 ssa "stella-ir-base-v1";
+export @main;
+function @main(%base: i64, %pickup: bool) -> i64 {
+  entry ^blockE;
+  ^blockE:
+    [%a: i64] = add(%base, 3);
+    branch %pickup, ^blockL, ^blockR;
+  ^blockL:
+    [%b: i64] = add(%base, 3);
+    [%u: i64] = mul(%b, 2);
+    jump ^blockJ;
+  ^blockR:
+    [%c: i64] = add(%base, 3);
+    [%v: i64] = mul(%c, 2);
+    jump ^blockJ;
+  ^blockJ:
+    %w: i64 = phi {^blockL: %u, ^blockR: %v};
+    [%t: i64] = add(%base, 3);
+    [%z: i64] = mul(%t, 2);
+    [%out: i64] = add(%w, %z);
+    return %out;
+}

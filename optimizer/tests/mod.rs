@@ -1,4 +1,5 @@
 mod cfg2ssa;
+mod cse;
 mod dce;
 mod sccp;
 
