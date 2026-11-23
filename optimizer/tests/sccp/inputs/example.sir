@@ -1,0 +1,23 @@
+stella-ir 1 ssa "stella-ir-base-v1";
+export @main;
+function @main(%n: i64) -> i64 {
+  entry ^blockE;
+  ^blockE:
+    jump ^blockH;
+  ^blockH:
+    %i: i64 = phi {^blockE: 0, ^blockJ: %j};
+    %r: i64 = phi {^blockE: 2, ^blockJ: %s};
+    [%boolval_1: bool] = lt(%i, %n);
+    branch %boolval_1, ^blockB, ^blockX;
+  ^blockB:
+    [%boolval_2: bool] = eq(%r, 2);
+    branch %boolval_2, ^blockJ, ^blockR;
+  ^blockR:
+    jump ^blockJ;
+  ^blockJ:
+    %s: i64 = phi {^blockB: %r, ^blockR: 9};
+    [%j: i64] = add(%i, 1);
+    jump ^blockH;
+  ^blockX:
+    return %r;
+}

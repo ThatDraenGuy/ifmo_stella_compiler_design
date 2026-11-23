@@ -26,7 +26,7 @@ impl SirPass for DcePass {
                         params,
                         result,
                     } => {
-                        let ssa_blocks = perform_dce(blocks, &entry, &params);
+                        let ssa_blocks = perform_dce(blocks, &params);
                         SsaCallable::Function {
                             blocks: ssa_blocks,
                             entry,
@@ -41,7 +41,7 @@ impl SirPass for DcePass {
                         name,
                         params,
                     } => {
-                        let ssa_blocks = perform_dce(blocks, &entry, &params);
+                        let ssa_blocks = perform_dce(blocks, &params);
                         SsaCallable::Routine {
                             blocks: ssa_blocks,
                             entry,
@@ -62,11 +62,7 @@ impl SirPass for DcePass {
     }
 }
 
-fn perform_dce(
-    ssa_blocks: Vec<SsaBlock>,
-    _entry: &Identifier,
-    params: &[Binding],
-) -> Vec<SsaBlock> {
+fn perform_dce(ssa_blocks: Vec<SsaBlock>, params: &[Binding]) -> Vec<SsaBlock> {
     let mut blocks: VecMap<BlockId, _> = VecMap::new();
     let mut vars_by_name = HashMap::new();
     let mut vars: VecMap<VarId, _> = VecMap::new();

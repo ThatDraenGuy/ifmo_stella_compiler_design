@@ -37,6 +37,11 @@ impl<K: VecKey, V> VecMap<K, V> {
         self.inner.push(Some(value));
         key
     }
+    pub fn insert_with<F: FnMut(K) -> V>(&mut self, mut f: F) -> K {
+        let key = K::from_index(self.inner.len());
+        self.inner.push(Some(f(key)));
+        key
+    }
     pub fn get(&self, key: K) -> Option<&V> {
         self.inner.get(key.as_index()).map(Option::as_ref).flatten()
     }
@@ -54,6 +59,12 @@ impl<K: VecKey, V> VecMap<K, V> {
             .iter()
             .enumerate()
             .map(|(idx, v)| (K::from_index(idx), v.as_ref().unwrap()))
+    }
+    pub fn iter_mut(&mut self) -> impl ExactSizeIterator<Item = (K, &mut V)> {
+        self.inner
+            .iter_mut()
+            .enumerate()
+            .map(|(idx, v)| (K::from_index(idx), v.as_mut().unwrap()))
     }
     pub fn drain(self) -> impl ExactSizeIterator<Item = (K, V)> {
         self.inner
@@ -330,7 +341,7 @@ impl<K: VecKey> WorkQueue<K> {
 mod block {
     use crate::map::InnerVecKey;
 
-    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
     pub struct BlockId(usize);
     impl InnerVecKey for BlockId {
         #[inline]
@@ -383,3 +394,41 @@ mod instr {
     }
 }
 pub use instr::*;
+
+mod phi {
+    use crate::map::InnerVecKey;
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    pub struct PhiId(usize);
+    impl InnerVecKey for PhiId {
+        #[inline]
+        fn as_index(&self) -> usize {
+            self.0
+        }
+
+        #[inline]
+        fn from_index(idx: usize) -> Self {
+            Self(idx)
+        }
+    }
+}
+pub use phi::*;
+
+mod edge {
+    use crate::map::InnerVecKey;
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    pub struct EdgeId(usize);
+    impl InnerVecKey for EdgeId {
+        #[inline]
+        fn as_index(&self) -> usize {
+            self.0
+        }
+
+        #[inline]
+        fn from_index(idx: usize) -> Self {
+            Self(idx)
+        }
+    }
+}
+pub use edge::*;

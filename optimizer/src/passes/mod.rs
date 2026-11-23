@@ -4,6 +4,8 @@ pub use cfg2ssa::*;
 mod cse;
 pub use cse::*;
 
+mod common;
+
 mod dce;
 pub use dce::*;
 

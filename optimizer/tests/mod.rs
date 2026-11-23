@@ -1,5 +1,6 @@
 mod cfg2ssa;
 mod dce;
+mod sccp;
 
 pub mod utils {
     use std::{
