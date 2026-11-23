@@ -3,6 +3,7 @@ use std::{collections::HashMap, ops::Deref};
 use crate::{
     domain::*,
     map::{BitMap, BlockId, VarId, VecMap, ViewMap},
+    passes::common::{CfgTree, DomTree},
     CfgForm, SirPass, SsaForm,
 };
 
@@ -72,7 +73,7 @@ fn convert_to_ssa(
     let cfg = CfgTree::new(blocks, entry);
     let entry = cfg.by_name[entry];
     let dom = DomTree::new(&cfg, entry);
-    let vars = Vars::new(locals, params, &cfg, &dom);
+    let vars = Vars::new(locals, params, &cfg);
 
     //блок -> phi в его начале
     let mut blk_ssa_data = cfg.blocks.view_map(|_, _| SsaBlockData::default());
@@ -97,7 +98,7 @@ fn convert_to_ssa(
 
     fn rename_vars(
         blk: BlockId,
-        cfg: &CfgTree,
+        cfg: &CfgTree<CfgBlock>,
         dom: &DomTree,
         vars: &Vars,
         blk_ssa_data: &mut ViewMap<BlockId, SsaBlockData>,
@@ -383,7 +384,7 @@ struct VarDef {
     is_param: bool,
 }
 impl Vars {
-    fn new(locals: Vec<Binding>, params: Vec<Binding>, cfg: &CfgTree, _dom: &DomTree) -> Self {
+    fn new(locals: Vec<Binding>, params: Vec<Binding>, cfg: &CfgTree<CfgBlock>) -> Self {
         let len = locals.len() + params.len();
         let mut by_name = HashMap::with_capacity(len);
         let mut vars = VecMap::with_capacity(len);
@@ -424,160 +425,6 @@ impl Vars {
             by_name,
             vars,
             defs,
-        }
-    }
-}
-
-struct DomTree {
-    dominators: ViewMap<BlockId, BitMap<BlockId>>,
-    idoms: ViewMap<BlockId, Option<BlockId>>,
-    children: ViewMap<BlockId, BitMap<BlockId>>,
-    frontiers: ViewMap<BlockId, BitMap<BlockId>>,
-}
-impl DomTree {
-    fn new(cfg: &CfgTree, entry: BlockId) -> Self {
-        let mut dominators = cfg.blocks.bitmaps_ones();
-        dominators[entry].clear();
-        dominators[entry].insert(entry);
-
-        let mut work = cfg.blocks.work_queue(cfg.reverse_postorder());
-        while let Some(key) = work.pop_front() {
-            let mut doms = dominators[key].clone();
-            for pred in cfg.preds[key].iter() {
-                doms.intersection_inplace(&dominators[pred]);
-            }
-            doms.insert(key);
-            if doms != dominators[key] {
-                dominators[key] = doms;
-                for succ in cfg.succs[key].iter() {
-                    work.push_back(succ);
-                }
-            }
-        }
-
-        //ребёнок в дереве доминаторов
-        let mut children = cfg.blocks.bitmaps_zeros();
-        let idoms = cfg.blocks.view_map(|key, _| {
-            let mut doms = dominators[key].clone();
-            doms.remove(key);
-            for dom in doms.iter() {
-                let dom_doms = &dominators[key];
-                //если доминаторы доминатора содержат все строгие доминаторы текущей ноды
-                if doms == dom_doms.intersection(&doms) {
-                    children[dom].insert(key);
-                    return Some(dom);
-                }
-            }
-            //нет непосредственного доминатора - только для entry-блока
-            None
-        });
-
-        let mut frontiers = cfg.blocks.bitmaps_zeros();
-        fn compute_df(
-            key: BlockId,
-            tree: &CfgTree,
-            idoms: &ViewMap<BlockId, Option<BlockId>>,
-            children: &ViewMap<BlockId, BitMap<BlockId>>,
-            frontiers: &mut ViewMap<BlockId, BitMap<BlockId>>,
-        ) {
-            for succ in tree.succs[key].iter() {
-                if matches!(idoms[succ], Some(idom) if idom != key) {
-                    frontiers[key].insert(succ);
-                }
-            }
-            for child in children[key].iter() {
-                compute_df(child, tree, idoms, children, frontiers);
-                let mut frontier = frontiers[key].clone();
-                for front in frontiers[child].iter() {
-                    if matches!(idoms[front], Some(idom) if idom != key) {
-                        frontier.insert(front);
-                    }
-                }
-                frontiers[key] = frontier;
-            }
-        }
-        compute_df(entry, cfg, &idoms, &children, &mut frontiers);
-        Self {
-            dominators,
-            idoms,
-            children,
-            frontiers,
-        }
-    }
-}
-
-struct CfgTree {
-    by_name: HashMap<Identifier, BlockId>,
-    blocks: VecMap<BlockId, CfgBlock>,
-    preds: ViewMap<BlockId, BitMap<BlockId>>,
-    succs: ViewMap<BlockId, BitMap<BlockId>>,
-    postorder: Vec<BlockId>,
-}
-impl CfgTree {
-    fn postorder(&self) -> impl Iterator<Item = BlockId> + use<'_> {
-        self.postorder.iter().copied()
-    }
-    fn reverse_postorder(&self) -> impl Iterator<Item = BlockId> + use<'_> {
-        self.postorder.iter().copied().rev()
-    }
-
-    fn new(blocks_vec: Vec<CfgBlock>, entry: &Identifier) -> Self {
-        let len = blocks_vec.len();
-        let mut blocks = VecMap::with_capacity(len);
-        let mut by_name = HashMap::with_capacity(len);
-
-        for block in blocks_vec {
-            let name = block.name.clone();
-            let key = blocks.insert(block);
-            by_name.insert(name, key);
-        }
-
-        let mut preds = blocks.bitmaps_zeros();
-        let mut succs = blocks.bitmaps_zeros();
-
-        for (key, block) in blocks.iter() {
-            match &block.terminator {
-                Terminator::Jump(jump) => {
-                    let target = by_name[&jump.target];
-                    succs[key].insert(target);
-                    preds[target].insert(key);
-                }
-                Terminator::Branch(branch) => {
-                    let then_key = by_name[&branch.then];
-                    succs[key].insert(then_key);
-                    preds[then_key].insert(key);
-
-                    let else_key = by_name[&branch.else_];
-                    succs[key].insert(else_key);
-                    preds[else_key].insert(key);
-                }
-                Terminator::Exit(_) => {}
-            }
-        }
-
-        fn dfs(
-            key: BlockId,
-            succs: &ViewMap<BlockId, BitMap<BlockId>>,
-            marks: &mut BitMap<BlockId>,
-            postorder: &mut Vec<BlockId>,
-        ) {
-            if marks.insert(key) {
-                for succ_key in succs[key].iter() {
-                    dfs(succ_key, succs, marks, postorder)
-                }
-                postorder.push(key);
-            }
-        }
-
-        let mut marks = blocks.bitmap_zeros();
-        let mut postorder = Vec::with_capacity(len);
-        dfs(by_name[entry], &succs, &mut marks, &mut postorder);
-        Self {
-            by_name,
-            blocks,
-            preds,
-            succs,
-            postorder,
         }
     }
 }

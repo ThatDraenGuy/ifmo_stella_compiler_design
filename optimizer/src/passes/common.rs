@@ -104,14 +104,14 @@ impl<B: SomeBlock> CfgTree<B> {
     }
 }
 
-struct DomTree {
+pub struct DomTree {
     pub dominators: ViewMap<BlockId, BitMap<BlockId>>,
     pub idoms: ViewMap<BlockId, Option<BlockId>>,
     pub children: ViewMap<BlockId, BitMap<BlockId>>,
     pub frontiers: ViewMap<BlockId, BitMap<BlockId>>,
 }
 impl DomTree {
-    fn new<B: SomeBlock>(cfg: &CfgTree<B>, entry: BlockId) -> Self {
+    pub fn new<B: SomeBlock>(cfg: &CfgTree<B>, entry: BlockId) -> Self {
         let mut dominators = cfg.blocks.bitmaps_ones();
         dominators[entry].clear();
         dominators[entry].insert(entry);
