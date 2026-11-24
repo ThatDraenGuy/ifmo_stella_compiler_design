@@ -1,9 +1,11 @@
-use std::{collections::HashMap, ops::Deref};
+use std::collections::HashMap;
+
+use serde_json::json;
 
 use crate::{
     domain::*,
     map::{BitMap, BlockId, VarId, VecMap, ViewMap},
-    passes::common::{CfgTree, DomTree},
+    passes::common::{CfgTree, DomTree, IdentifierProvider},
     CfgForm, SirPass, SsaForm,
 };
 
@@ -54,12 +56,12 @@ impl SirPass for Cfg2SsaPass {
                 })
                 .collect(),
             exports: input.exports,
-            form: serde_json::Value::String("ssa".to_owned()),
-            format: serde_json::Value::String("stella-ir".to_owned()),
+            form: json!("ssa"),
+            format: json!("stella-ir"),
             frames: input.frames,
             layouts: input.layouts,
             profile: SsaUnitProfile::try_from(String::from(input.profile)).unwrap(),
-            version: serde_json::Value::String("1".to_owned()),
+            version: json!("1"),
         }
     }
 }
@@ -103,6 +105,7 @@ fn convert_to_ssa(
         vars: &Vars,
         blk_ssa_data: &mut ViewMap<BlockId, SsaBlockData>,
         name_counters: &mut ViewMap<VarId, UndoCounter>,
+        name_provider: &mut IdentifierProvider<'_, VarId>,
     ) {
         //сохранить счётчики
         for (_, counter) in name_counters.iter_mut() {
@@ -114,33 +117,31 @@ fn convert_to_ssa(
             id: &Identifier,
             vars: &Vars,
             name_counters: &mut ViewMap<VarId, UndoCounter>,
+            name_provider: &mut IdentifierProvider<'_, VarId>,
         ) -> Identifier {
             let idx = name_counters[vars.by_name[id]].get();
             if idx == 0 {
                 id.clone()
             } else {
-                Identifier::try_from(format!("{}_{}", id.deref(), idx)).unwrap()
+                name_provider.get(id.as_str(), idx)
             }
         }
         fn rename_id_write(
             id: &Identifier,
             vars: &Vars,
             name_counters: &mut ViewMap<VarId, UndoCounter>,
+            name_provider: &mut IdentifierProvider<'_, VarId>,
         ) -> Identifier {
-            Identifier::try_from(format!(
-                "{}_{}",
-                id.deref(),
-                name_counters[vars.by_name[id]].inc()
-            ))
-            .unwrap()
+            name_provider.provide(id.as_str(), name_counters[vars.by_name[id]].get_mut())
         }
         fn rename_operand(
             arg: &Operand,
             vars: &Vars,
             name_counters: &mut ViewMap<VarId, UndoCounter>,
+            name_provider: &mut IdentifierProvider<'_, VarId>,
         ) -> Operand {
             match arg {
-                Operand::Var(id) => rename_id_read(id, vars, name_counters).into(),
+                Operand::Var(id) => rename_id_read(id, vars, name_counters, name_provider).into(),
                 Operand::I64(int) => int.clone().into(),
                 Operand::Bool(b) => (*b).into(),
             }
@@ -149,9 +150,10 @@ fn convert_to_ssa(
             args: &[Operand],
             vars: &Vars,
             name_counters: &mut ViewMap<VarId, UndoCounter>,
+            name_provider: &mut IdentifierProvider<'_, VarId>,
         ) -> Vec<Operand> {
             args.iter()
-                .map(|arg| rename_operand(arg, vars, name_counters))
+                .map(|arg| rename_operand(arg, vars, name_counters, name_provider))
                 .collect()
         }
 
@@ -159,7 +161,7 @@ fn convert_to_ssa(
         for (var_key, phi) in blk_ssa_data[blk].phis.iter_mut() {
             let var_def = &vars.vars[*var_key].bind;
             phi.res = Some(Binding {
-                name: rename_id_write(&var_def.name, vars, name_counters),
+                name: rename_id_write(&var_def.name, vars, name_counters, name_provider),
                 type_: var_def.type_,
             })
         }
@@ -168,36 +170,51 @@ fn convert_to_ssa(
         for instr in &cfg.blocks[blk].instructions {
             let new_instr: Instruction = match instr {
                 Instruction::Scalar(scalar) => Scalar {
-                    args: rename_args(&scalar.args, vars, name_counters),
+                    args: rename_args(&scalar.args, vars, name_counters, name_provider),
                     op: scalar.op,
                     results: [Binding {
-                        name: rename_id_write(&scalar.results[0].name, vars, name_counters),
+                        name: rename_id_write(
+                            &scalar.results[0].name,
+                            vars,
+                            name_counters,
+                            name_provider,
+                        ),
                         type_: scalar.results[0].type_,
                     }],
                 }
                 .into(),
                 Instruction::Call(call) => Call {
-                    args: rename_args(&call.args, vars, name_counters),
+                    args: rename_args(&call.args, vars, name_counters, name_provider),
                     callee: call.callee.clone(),
                     op: call.op.clone(),
                     results: [Binding {
-                        name: rename_id_write(&call.results[0].name, vars, name_counters),
+                        name: rename_id_write(
+                            &call.results[0].name,
+                            vars,
+                            name_counters,
+                            name_provider,
+                        ),
                         type_: call.results[0].type_,
                     }],
                 }
                 .into(),
                 Instruction::Run(run) => Run {
-                    args: rename_args(&run.args, vars, name_counters),
+                    args: rename_args(&run.args, vars, name_counters, name_provider),
                     op: run.op.clone(),
                     results: [Binding {
-                        name: rename_id_write(&run.results[0].name, vars, name_counters),
+                        name: rename_id_write(
+                            &run.results[0].name,
+                            vars,
+                            name_counters,
+                            name_provider,
+                        ),
                         type_: run.results[0].type_,
                     }],
                     target: run.target.clone(),
                 }
                 .into(),
                 Instruction::Runtime(runtime) => Runtime {
-                    args: rename_args(&runtime.args, vars, name_counters),
+                    args: rename_args(&runtime.args, vars, name_counters, name_provider),
                     attributes: runtime.attributes.clone(),
                     name: runtime.name.clone(),
                     op: runtime.op.clone(),
@@ -205,7 +222,12 @@ fn convert_to_ssa(
                         .results
                         .iter()
                         .map(|binding| Binding {
-                            name: rename_id_write(&binding.name, vars, name_counters),
+                            name: rename_id_write(
+                                &binding.name,
+                                vars,
+                                name_counters,
+                                name_provider,
+                            ),
                             type_: binding.type_,
                         })
                         .collect(),
@@ -217,7 +239,12 @@ fn convert_to_ssa(
         blk_ssa_data[blk].terminator = Some(match &cfg.blocks[blk].terminator {
             Terminator::Jump(jump) => jump.clone().into(),
             Terminator::Branch(branch) => Branch {
-                args: [rename_operand(&branch.args[0], vars, name_counters)],
+                args: [rename_operand(
+                    &branch.args[0],
+                    vars,
+                    name_counters,
+                    name_provider,
+                )],
                 else_: branch.else_.clone(),
                 op: branch.op.clone(),
                 then: branch.then.clone(),
@@ -225,24 +252,34 @@ fn convert_to_ssa(
             .into(),
             Terminator::Exit(exit) => <Terminator as From<Exit>>::from(match exit {
                 Exit::Return(return_) => Return {
-                    args: [rename_operand(&return_.args[0], vars, name_counters)],
+                    args: [rename_operand(
+                        &return_.args[0],
+                        vars,
+                        name_counters,
+                        name_provider,
+                    )],
                     op: return_.op.clone(),
                 }
                 .into(),
                 Exit::Tail(tail) => Tail {
-                    args: rename_args(&tail.args, vars, name_counters),
+                    args: rename_args(&tail.args, vars, name_counters, name_provider),
                     op: tail.op.clone(),
                     target: tail.target.clone(),
                 }
                 .into(),
                 Exit::TailEntry(tail_entry) => TailEntry {
-                    args: rename_args(&tail_entry.args, vars, name_counters),
+                    args: rename_args(&tail_entry.args, vars, name_counters, name_provider),
                     op: tail_entry.op.clone(),
                     signature: tail_entry.signature.clone(),
                 }
                 .into(),
                 Exit::Resume(resume) => Resume {
-                    args: [rename_operand(&resume.args[0], vars, name_counters)],
+                    args: [rename_operand(
+                        &resume.args[0],
+                        vars,
+                        name_counters,
+                        name_provider,
+                    )],
                     op: resume.op.clone(),
                 }
                 .into(),
@@ -264,7 +301,12 @@ fn convert_to_ssa(
                 } else {
                     phi.args.push(PhiArg::Item(PhiIncomingItem {
                         pred: cfg.blocks[blk].name.clone(),
-                        value: Operand::Var(rename_id_read(var_id, vars, name_counters)),
+                        value: Operand::Var(rename_id_read(
+                            var_id,
+                            vars,
+                            name_counters,
+                            name_provider,
+                        )),
                     }));
                 }
             }
@@ -272,7 +314,15 @@ fn convert_to_ssa(
 
         //переименовать в детях
         for child in dom.children[blk].iter() {
-            rename_vars(child, cfg, dom, vars, blk_ssa_data, name_counters);
+            rename_vars(
+                child,
+                cfg,
+                dom,
+                vars,
+                blk_ssa_data,
+                name_counters,
+                name_provider,
+            );
         }
 
         //восстановить счётчики
@@ -282,6 +332,7 @@ fn convert_to_ssa(
     }
 
     let mut name_counters = vars.vars.view_map(|_, _| UndoCounter::new());
+    let mut name_provider = IdentifierProvider::new(&vars.by_name);
     rename_vars(
         entry,
         &cfg,
@@ -289,6 +340,7 @@ fn convert_to_ssa(
         &vars,
         &mut blk_ssa_data,
         &mut name_counters,
+        &mut name_provider,
     );
 
     cfg.reverse_postorder()
@@ -344,24 +396,21 @@ struct PhiData {
 
 struct UndoCounter {
     curr: usize,
-    max: usize,
     checkpoints: Vec<usize>,
 }
 impl UndoCounter {
     pub fn new() -> Self {
         Self {
             curr: 0,
-            max: 0,
             checkpoints: Vec::new(),
         }
     }
-    pub fn inc(&mut self) -> usize {
-        self.max += 1;
-        self.curr = self.max;
-        self.curr
-    }
+
     pub fn get(&self) -> usize {
         self.curr
+    }
+    pub fn get_mut(&mut self) -> &mut usize {
+        &mut self.curr
     }
 
     pub fn save(&mut self) {

@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use crate::{
     domain::{self, Binding, CfgBlock, Identifier, ScalarOp, SsaBlock},
@@ -458,4 +458,32 @@ pub enum VarSource {
 pub struct VarDef {
     pub src: VarSource,
     pub bind: Binding,
+}
+
+pub struct IdentifierProvider<'a, V> {
+    present: &'a HashMap<Identifier, V>,
+    added: HashSet<Identifier>,
+}
+impl<'a, V> IdentifierProvider<'a, V> {
+    pub fn new(present: &'a HashMap<Identifier, V>) -> Self {
+        Self {
+            present,
+            added: HashSet::new(),
+        }
+    }
+
+    pub fn provide(&mut self, base: &str, idx: &mut usize) -> Identifier {
+        loop {
+            *idx += 1;
+            let id = Identifier::try_from(format!("{}_{}", base, *idx)).unwrap();
+            if self.present.contains_key(&id) || self.added.contains(&id) {
+                continue;
+            }
+            self.added.insert(id.clone());
+            return id;
+        }
+    }
+    pub fn get(&self, base: &str, idx: usize) -> Identifier {
+        Identifier::try_from(format!("{}_{}", base, idx)).unwrap()
+    }
 }
