@@ -655,6 +655,7 @@
       "oneOf": [
         {
           "type": "object",
+          "title": "let",
           "properties": {
             "op": {
               "const": "let"
@@ -675,6 +676,7 @@
         },
         {
           "type": "object",
+          "title": "do",
           "properties": {
             "op": {
               "const": "do"
@@ -695,6 +697,7 @@
         },
         {
           "type": "object",
+          "title": "if",
           "properties": {
             "op": {
               "const": "if"
@@ -719,6 +722,7 @@
         },
         {
           "type": "object",
+          "title": "letrec",
           "properties": {
             "op": {
               "const": "letrec"
@@ -743,6 +747,7 @@
         },
         {
           "type": "object",
+          "title": "jump",
           "properties": {
             "op": {
               "const": "jump"

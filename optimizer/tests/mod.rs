@@ -3,6 +3,7 @@ mod cse;
 mod dce;
 mod sccp;
 mod ssa2cfg;
+mod ssa2func;
 
 pub mod utils {
     use std::{

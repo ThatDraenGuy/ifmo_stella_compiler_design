@@ -49,9 +49,8 @@ routine @after(%held: ref, %flag: bool, %value: i64) {
     [] = runtime "trace.emit"(%value) {"label":"false"};
     resume %value;
   ^yes:
-    %seen_2: i64 = phi {^read: %seen_1};
-    [] = runtime "trace.emit"(%seen_2) {"label":"true"};
-    tail @finish(%seen_2);
+    [] = runtime "trace.emit"(%seen_1) {"label":"true"};
+    tail @finish(%seen_1);
 }
 routine @finish(%value: i64) {
   entry ^entry;

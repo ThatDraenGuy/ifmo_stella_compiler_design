@@ -14,3 +14,6 @@ pub use sccp::*;
 
 mod ssa2cfg;
 pub use ssa2cfg::*;
+
+mod ssa2func;
+pub use ssa2func::*;

@@ -137,7 +137,7 @@ impl DomTree {
             let mut doms = dominators[key].clone();
             doms.remove(key);
             for dom in doms.iter() {
-                let dom_doms = &dominators[key];
+                let dom_doms = &dominators[dom];
                 //если доминаторы доминатора содержат все строгие доминаторы текущей ноды
                 if doms == dom_doms.intersection(&doms) {
                     children[dom].insert(key);

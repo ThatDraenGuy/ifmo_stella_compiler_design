@@ -2,7 +2,7 @@ pub mod domain;
 pub mod map;
 pub mod passes;
 
-use crate::domain::{CfgUnit, SsaUnit};
+use crate::domain::{CfgUnit, FunctionalUnit, SsaUnit};
 
 pub trait SirForm {
     type Unit;
@@ -16,6 +16,11 @@ impl SirForm for CfgForm {
 pub struct SsaForm;
 impl SirForm for SsaForm {
     type Unit = SsaUnit;
+}
+
+pub struct FuncForm;
+impl SirForm for FuncForm {
+    type Unit = FunctionalUnit;
 }
 
 pub trait SirPass {

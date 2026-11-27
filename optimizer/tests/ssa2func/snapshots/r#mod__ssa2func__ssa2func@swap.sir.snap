@@ -1,0 +1,38 @@
+---
+source: optimizer/tests/ssa2func/mod.rs
+expression: res
+input_file: optimizer/tests/ssa2func/inputs/swap.sir
+---
+stella-ir 1 functional "stella-ir-base-v1";
+export @swap;
+function @swap(%a: i64, %b: i64, %count: i64) -> i64 {
+  letrec {
+    local ^entry() {
+      letrec {
+        local ^loop(%x: i64, %y: i64, %left: i64) {
+          let [%more: bool] = gt(%left, 0);
+          letrec {
+            local ^body() {
+              let [%next: i64] = sub(%left, 1);
+              jump ^loop(%y, %x, %next);
+            }
+            local ^done() {
+              let [%answer: i64] = sub(%x, %y);
+              return %answer;
+            }
+          } in {
+            if %more {
+              jump ^body();
+            } else {
+              jump ^done();
+            }
+          }
+        }
+      } in {
+        jump ^loop(%a, %b, %count);
+      }
+    }
+  } in {
+    jump ^entry();
+  }
+}

@@ -41,13 +41,11 @@ routine @after(%held: ref, %flag: bool, %value: i64) {
     [%seen_1: i64] = runtime "heap.read"(%box_1) {"field":"0","layout":"Result"};
     branch %flag, ^yes, ^no;
   ^no:
-    %seen_3: i64 = phi {^read: %seen_1};
     [] = runtime "trace.emit"(%value) {"label":"false"};
     resume %value;
   ^yes:
-    %seen_2: i64 = phi {^read: %seen_1};
-    [] = runtime "trace.emit"(%seen_2) {"label":"true"};
-    tail @finish(%seen_2);
+    [] = runtime "trace.emit"(%seen_1) {"label":"true"};
+    tail @finish(%seen_1);
 }
 routine @finish(%value: i64) {
   entry ^entry;
