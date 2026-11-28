@@ -1,0 +1,672 @@
+{
+    "callables": [
+        {
+            "kind": "function",
+            "body": {
+                "body": {
+                    "args": [],
+                    "op": "jump",
+                    "target": "entry"
+                },
+                "functions": [
+                    {
+                        "body": {
+                            "body": {
+                                "body": {
+                                    "body": {
+                                        "args": [
+                                            {
+                                                "var": "answer_1"
+                                            }
+                                        ],
+                                        "op": "return"
+                                    },
+                                    "instruction": {
+                                        "args": [
+                                            {
+                                                "var": "worker_1"
+                                            },
+                                            {
+                                                "var": "flag"
+                                            }
+                                        ],
+                                        "op": "run",
+                                        "results": [
+                                            {
+                                                "name": "answer_1",
+                                                "type": "i64"
+                                            }
+                                        ],
+                                        "target": "start"
+                                    },
+                                    "op": "let"
+                                },
+                                "instruction": {
+                                    "args": [
+                                        {
+                                            "var": "box_1"
+                                        },
+                                        {
+                                            "var": "flag"
+                                        }
+                                    ],
+                                    "attributes": {
+                                        "layout": "Worker"
+                                    },
+                                    "name": "heap.alloc",
+                                    "op": "runtime",
+                                    "results": [
+                                        {
+                                            "name": "worker_1",
+                                            "type": "ref"
+                                        }
+                                    ]
+                                },
+                                "op": "let"
+                            },
+                            "instruction": {
+                                "args": [
+                                    {
+                                        "var": "n"
+                                    }
+                                ],
+                                "attributes": {
+                                    "layout": "Box"
+                                },
+                                "name": "heap.alloc",
+                                "op": "runtime",
+                                "results": [
+                                    {
+                                        "name": "box_1",
+                                        "type": "ref"
+                                    }
+                                ]
+                            },
+                            "op": "let"
+                        },
+                        "name": "entry",
+                        "params": []
+                    }
+                ],
+                "op": "letrec"
+            },
+            "name": "main",
+            "params": [
+                {
+                    "name": "flag",
+                    "type": "bool"
+                },
+                {
+                    "name": "n",
+                    "type": "i64"
+                }
+            ],
+            "result": "i64"
+        },
+        {
+            "kind": "routine",
+            "body": {
+                "body": {
+                    "args": [],
+                    "op": "jump",
+                    "target": "entry"
+                },
+                "functions": [
+                    {
+                        "body": {
+                            "body": {
+                                "args": [
+                                    {
+                                        "var": "worker"
+                                    },
+                                    {
+                                        "i64": "5"
+                                    }
+                                ],
+                                "op": "tail-entry",
+                                "signature": [
+                                    "i64"
+                                ]
+                            },
+                            "instruction": {
+                                "args": [
+                                    {
+                                        "var": "worker"
+                                    },
+                                    {
+                                        "var": "flag"
+                                    }
+                                ],
+                                "attributes": {
+                                    "frame": "After"
+                                },
+                                "name": "frame.push",
+                                "op": "runtime",
+                                "results": []
+                            },
+                            "op": "do"
+                        },
+                        "name": "entry",
+                        "params": []
+                    }
+                ],
+                "op": "letrec"
+            },
+            "name": "start",
+            "params": [
+                {
+                    "name": "worker",
+                    "type": "ref"
+                },
+                {
+                    "name": "flag",
+                    "type": "bool"
+                }
+            ]
+        },
+        {
+            "kind": "routine",
+            "body": {
+                "body": {
+                    "args": [],
+                    "op": "jump",
+                    "target": "entry"
+                },
+                "functions": [
+                    {
+                        "body": {
+                            "body": {
+                                "body": {
+                                    "body": {
+                                        "body": {
+                                            "body": {
+                                                "body": {
+                                                    "args": [
+                                                        {
+                                                            "var": "new_1"
+                                                        }
+                                                    ],
+                                                    "op": "resume"
+                                                },
+                                                "instruction": {
+                                                    "args": [
+                                                        {
+                                                            "var": "box_1"
+                                                        },
+                                                        {
+                                                            "var": "new_1"
+                                                        }
+                                                    ],
+                                                    "attributes": {
+                                                        "layout": "Result"
+                                                    },
+                                                    "name": "heap.replace",
+                                                    "op": "runtime",
+                                                    "results": []
+                                                },
+                                                "op": "do"
+                                            },
+                                            "instruction": {
+                                                "args": [
+                                                    {
+                                                        "var": "box_1"
+                                                    },
+                                                    {
+                                                        "var": "new_1"
+                                                    }
+                                                ],
+                                                "attributes": {
+                                                    "field": "0",
+                                                    "layout": "Box"
+                                                },
+                                                "name": "heap.write",
+                                                "op": "runtime",
+                                                "results": []
+                                            },
+                                            "op": "do"
+                                        },
+                                        "instruction": {
+                                            "args": [
+                                                {
+                                                    "var": "old_1"
+                                                },
+                                                {
+                                                    "var": "increment_1"
+                                                }
+                                            ],
+                                            "op": "add",
+                                            "results": [
+                                                {
+                                                    "name": "new_1",
+                                                    "type": "i64"
+                                                }
+                                            ]
+                                        },
+                                        "op": "let"
+                                    },
+                                    "instruction": {
+                                        "args": [
+                                            {
+                                                "var": "amount"
+                                            }
+                                        ],
+                                        "callee": "bump",
+                                        "op": "call",
+                                        "results": [
+                                            {
+                                                "name": "increment_1",
+                                                "type": "i64"
+                                            }
+                                        ]
+                                    },
+                                    "op": "let"
+                                },
+                                "instruction": {
+                                    "args": [
+                                        {
+                                            "var": "box_1"
+                                        }
+                                    ],
+                                    "attributes": {
+                                        "layout": "Box",
+                                        "field": "0"
+                                    },
+                                    "name": "heap.read",
+                                    "op": "runtime",
+                                    "results": [
+                                        {
+                                            "name": "old_1",
+                                            "type": "i64"
+                                        }
+                                    ]
+                                },
+                                "op": "let"
+                            },
+                            "instruction": {
+                                "args": [
+                                    {
+                                        "var": "self"
+                                    }
+                                ],
+                                "attributes": {
+                                    "layout": "Worker"
+                                },
+                                "name": "heap.unpack",
+                                "op": "runtime",
+                                "results": [
+                                    {
+                                        "name": "box_1",
+                                        "type": "ref"
+                                    },
+                                    {
+                                        "name": "tag_1",
+                                        "type": "bool"
+                                    }
+                                ]
+                            },
+                            "op": "let"
+                        },
+                        "name": "entry",
+                        "params": []
+                    }
+                ],
+                "op": "letrec"
+            },
+            "name": "apply",
+            "params": [
+                {
+                    "name": "self",
+                    "type": "ref"
+                },
+                {
+                    "name": "amount",
+                    "type": "i64"
+                }
+            ]
+        },
+        {
+            "kind": "routine",
+            "body": {
+                "body": {
+                    "args": [],
+                    "op": "jump",
+                    "target": "entry"
+                },
+                "functions": [
+                    {
+                        "body": {
+                            "body": {
+                                "body": {
+                                    "body": {
+                                        "condition": {
+                                            "var": "updated_1"
+                                        },
+                                        "else": {
+                                            "args": [],
+                                            "op": "jump",
+                                            "target": "bad"
+                                        },
+                                        "op": "if",
+                                        "then": {
+                                            "args": [],
+                                            "op": "jump",
+                                            "target": "read"
+                                        }
+                                    },
+                                    "functions": [
+                                        {
+                                            "body": {
+                                                "error": "heap-layout",
+                                                "op": "fail"
+                                            },
+                                            "name": "bad",
+                                            "params": []
+                                        },
+                                        {
+                                            "body": {
+                                                "body": {
+                                                    "body": {
+                                                        "condition": {
+                                                            "var": "flag"
+                                                        },
+                                                        "else": {
+                                                            "args": [],
+                                                            "op": "jump",
+                                                            "target": "no"
+                                                        },
+                                                        "op": "if",
+                                                        "then": {
+                                                            "args": [],
+                                                            "op": "jump",
+                                                            "target": "yes"
+                                                        }
+                                                    },
+                                                    "functions": [
+                                                        {
+                                                            "body": {
+                                                                "body": {
+                                                                    "args": [
+                                                                        {
+                                                                            "var": "value"
+                                                                        }
+                                                                    ],
+                                                                    "op": "resume"
+                                                                },
+                                                                "instruction": {
+                                                                    "args": [
+                                                                        {
+                                                                            "var": "value"
+                                                                        }
+                                                                    ],
+                                                                    "attributes": {
+                                                                        "label": "false"
+                                                                    },
+                                                                    "name": "trace.emit",
+                                                                    "op": "runtime",
+                                                                    "results": []
+                                                                },
+                                                                "op": "do"
+                                                            },
+                                                            "name": "no",
+                                                            "params": []
+                                                        },
+                                                        {
+                                                            "body": {
+                                                                "body": {
+                                                                    "args": [
+                                                                        {
+                                                                            "var": "seen_1"
+                                                                        }
+                                                                    ],
+                                                                    "op": "tail",
+                                                                    "target": "finish"
+                                                                },
+                                                                "instruction": {
+                                                                    "args": [
+                                                                        {
+                                                                            "var": "seen_1"
+                                                                        }
+                                                                    ],
+                                                                    "attributes": {
+                                                                        "label": "true"
+                                                                    },
+                                                                    "name": "trace.emit",
+                                                                    "op": "runtime",
+                                                                    "results": []
+                                                                },
+                                                                "op": "do"
+                                                            },
+                                                            "name": "yes",
+                                                            "params": []
+                                                        }
+                                                    ],
+                                                    "op": "letrec"
+                                                },
+                                                "instruction": {
+                                                    "args": [
+                                                        {
+                                                            "var": "box_1"
+                                                        }
+                                                    ],
+                                                    "attributes": {
+                                                        "field": "0",
+                                                        "layout": "Result"
+                                                    },
+                                                    "name": "heap.read",
+                                                    "op": "runtime",
+                                                    "results": [
+                                                        {
+                                                            "name": "seen_1",
+                                                            "type": "i64"
+                                                        }
+                                                    ]
+                                                },
+                                                "op": "let"
+                                            },
+                                            "name": "read",
+                                            "params": []
+                                        }
+                                    ],
+                                    "op": "letrec"
+                                },
+                                "instruction": {
+                                    "args": [
+                                        {
+                                            "var": "box_1"
+                                        }
+                                    ],
+                                    "attributes": {
+                                        "layout": "Result"
+                                    },
+                                    "name": "heap.is_layout",
+                                    "op": "runtime",
+                                    "results": [
+                                        {
+                                            "name": "updated_1",
+                                            "type": "bool"
+                                        }
+                                    ]
+                                },
+                                "op": "let"
+                            },
+                            "instruction": {
+                                "args": [
+                                    {
+                                        "var": "held"
+                                    }
+                                ],
+                                "attributes": {
+                                    "layout": "Worker"
+                                },
+                                "name": "heap.unpack",
+                                "op": "runtime",
+                                "results": [
+                                    {
+                                        "name": "box_1",
+                                        "type": "ref"
+                                    },
+                                    {
+                                        "name": "tag_1",
+                                        "type": "bool"
+                                    }
+                                ]
+                            },
+                            "op": "let"
+                        },
+                        "name": "entry",
+                        "params": []
+                    }
+                ],
+                "op": "letrec"
+            },
+            "name": "after",
+            "params": [
+                {
+                    "name": "held",
+                    "type": "ref"
+                },
+                {
+                    "name": "flag",
+                    "type": "bool"
+                },
+                {
+                    "name": "value",
+                    "type": "i64"
+                }
+            ]
+        },
+        {
+            "kind": "routine",
+            "body": {
+                "body": {
+                    "args": [],
+                    "op": "jump",
+                    "target": "entry"
+                },
+                "functions": [
+                    {
+                        "body": {
+                            "args": [
+                                {
+                                    "var": "value"
+                                }
+                            ],
+                            "op": "resume"
+                        },
+                        "name": "entry",
+                        "params": []
+                    }
+                ],
+                "op": "letrec"
+            },
+            "name": "finish",
+            "params": [
+                {
+                    "name": "value",
+                    "type": "i64"
+                }
+            ]
+        },
+        {
+            "kind": "function",
+            "body": {
+                "body": {
+                    "args": [],
+                    "op": "jump",
+                    "target": "entry"
+                },
+                "functions": [
+                    {
+                        "body": {
+                            "body": {
+                                "args": [
+                                    {
+                                        "var": "next_1"
+                                    }
+                                ],
+                                "op": "return"
+                            },
+                            "instruction": {
+                                "args": [
+                                    {
+                                        "var": "n"
+                                    },
+                                    {
+                                        "i64": "1"
+                                    }
+                                ],
+                                "op": "add",
+                                "results": [
+                                    {
+                                        "name": "next_1",
+                                        "type": "i64"
+                                    }
+                                ]
+                            },
+                            "op": "let"
+                        },
+                        "name": "entry",
+                        "params": []
+                    }
+                ],
+                "op": "letrec"
+            },
+            "name": "bump",
+            "params": [
+                {
+                    "name": "n",
+                    "type": "i64"
+                }
+            ],
+            "result": "i64"
+        }
+    ],
+    "exports": [
+        "main"
+    ],
+    "form": "functional",
+    "format": "stella-ir",
+    "frames": [
+        {
+            "name": "After",
+            "result": "i64",
+            "saved": [
+                "ref",
+                "bool"
+            ],
+            "target": "after"
+        }
+    ],
+    "layouts": [
+        {
+            "capacity": "1",
+            "entry": null,
+            "fields": [
+                "i64"
+            ],
+            "name": "Box",
+            "updatable": true
+        },
+        {
+            "capacity": "1",
+            "entry": null,
+            "fields": [
+                "i64"
+            ],
+            "name": "Result",
+            "updatable": false
+        },
+        {
+            "capacity": "2",
+            "entry": "apply",
+            "fields": [
+                "ref",
+                "bool"
+            ],
+            "name": "Worker",
+            "updatable": false
+        }
+    ],
+    "profile": "stella-ir-base-v1",
+    "version": "1"
+}

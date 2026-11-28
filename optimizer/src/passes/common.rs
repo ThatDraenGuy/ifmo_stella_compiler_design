@@ -36,6 +36,7 @@ pub struct CfgTree<B: SomeBlock> {
     pub postorder: Vec<BlockId>,
 }
 impl<B: SomeBlock> CfgTree<B> {
+    #[allow(dead_code)]
     pub fn postorder(&self) -> impl Iterator<Item = BlockId> + use<'_, B> {
         self.postorder.iter().copied()
     }
@@ -105,7 +106,9 @@ impl<B: SomeBlock> CfgTree<B> {
 }
 
 pub struct DomTree {
+    #[allow(dead_code)]
     pub dominators: ViewMap<BlockId, BitMap<BlockId>>,
+    #[allow(dead_code)]
     pub idoms: ViewMap<BlockId, Option<BlockId>>,
     pub children: ViewMap<BlockId, BitMap<BlockId>>,
     pub frontiers: ViewMap<BlockId, BitMap<BlockId>>,

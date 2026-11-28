@@ -1,6 +1,7 @@
 mod cfg2ssa;
 mod cse;
 mod dce;
+mod pipeline;
 mod sccp;
 mod ssa2cfg;
 mod ssa2func;

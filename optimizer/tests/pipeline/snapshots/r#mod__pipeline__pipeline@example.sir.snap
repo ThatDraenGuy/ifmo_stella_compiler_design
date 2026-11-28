@@ -1,0 +1,29 @@
+---
+source: optimizer/tests/pipeline/mod.rs
+expression: res
+input_file: optimizer/tests/pipeline/inputs/example.sir
+---
+stella-ir 1 functional "stella-ir-base-v1";
+export @example;
+function @example(%x: i64) -> i64 {
+  letrec {
+    local ^start() {
+      letrec {
+        local ^yes() {
+          let [%b_1: i64] = add(%x, 1);
+          letrec {
+            local ^done(%r_3: i64) {
+              return %r_3;
+            }
+          } in {
+            jump ^done(%b_1);
+          }
+        }
+      } in {
+        jump ^yes();
+      }
+    }
+  } in {
+    jump ^start();
+  }
+}

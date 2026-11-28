@@ -9,6 +9,9 @@ mod common;
 mod dce;
 pub use dce::*;
 
+mod pipeline;
+pub use pipeline::*;
+
 mod sccp;
 pub use sccp::*;
 
