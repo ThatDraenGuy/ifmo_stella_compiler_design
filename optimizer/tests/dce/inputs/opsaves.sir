@@ -1,0 +1,14 @@
+stella-ir 1 ssa "stella-ir-base-v1";
+export @main;
+function @main(%arg: i64) -> i64 {
+  entry ^blockE;
+  ^blockE:
+    jump ^blockH;
+  ^blockH:
+    [%unused: i64] = add(1, 1);
+    [%div_zero: i64] = div(1, 0);
+    [%div_maybe_zero: i64] = div(1, %arg);
+    [%div_not_zero: i64] = div(1, 1);
+    [] = runtime "trace.emit"(%arg) {"label":"false"};
+    return %arg;
+}

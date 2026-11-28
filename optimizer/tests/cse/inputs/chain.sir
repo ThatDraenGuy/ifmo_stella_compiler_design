@@ -1,0 +1,10 @@
+stella-ir 1 ssa "stella-ir-base-v1";
+export @main;
+function @main(%arg: i64) -> i64 {
+  entry ^entry;
+  ^entry:
+    [%value1: i64] = copy(%arg);
+    [%value2: i64] = copy(%value1);
+    [%value3: i64] = add(%value2, 1);
+    return %value3;
+}

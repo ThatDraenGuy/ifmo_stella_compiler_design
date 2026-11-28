@@ -139,19 +139,23 @@ fn perform_cse(ssa_blocks: Vec<SsaBlock>, params: &[Binding], entry: &Identifier
         .map(|(blk_key, def)| {
             let resolve_operand = |op: &Operand| match op {
                 Operand::Var(var_key) => {
-                    if let Some(replacement) = &replaced_vars[*var_key] {
+                    let mut replace_key = *var_key;
+                    while let Some(replacement) = &replaced_vars[replace_key] {
                         match replacement {
                             Operand::Var(var_key) => {
-                                domain::Operand::Var(ssa.var_defs[*var_key].bind.name.clone())
+                                replace_key = *var_key;
                             }
-                            Operand::I64(int) => domain::Operand::I64(
-                                domain::Integer::try_from(format!("{}", *int)).unwrap(),
-                            ),
-                            Operand::Bool(b) => domain::Operand::Bool(*b),
+                            Operand::I64(int) => {
+                                return domain::Operand::I64(
+                                    domain::Integer::try_from(format!("{}", *int)).unwrap(),
+                                );
+                            }
+                            Operand::Bool(b) => {
+                                return domain::Operand::Bool(*b);
+                            }
                         }
-                    } else {
-                        domain::Operand::Var(ssa.var_defs[*var_key].bind.name.clone())
                     }
+                    domain::Operand::Var(ssa.var_defs[replace_key].bind.name.clone())
                 }
                 Operand::I64(int) => {
                     domain::Operand::I64(domain::Integer::try_from(format!("{}", *int)).unwrap())
