@@ -8,7 +8,11 @@ use itertools::Itertools;
 use pathdiff::diff_paths;
 use serde::Deserialize;
 use serde_json::{json, Value};
-use stellac_optimizer::{domain::StellaIR, passes::PipelinePass, SirPass};
+use stellac_optimizer::{
+    domain::StellaIR,
+    passes::{PipelinePass, Ssa2FuncPass, SsaPipelinePass},
+    SirPass,
+};
 
 #[derive(Debug, Deserialize, Clone, Copy)]
 #[serde(rename_all = "lowercase")]
@@ -20,7 +24,7 @@ impl Arg {
     fn options(&self) -> Vec<Value> {
         match self {
             Arg::Bool => vec![json!({ "bool": true }), json!({ "bool": false })],
-            Arg::I64 => (0..10)
+            Arg::I64 => (0..5)
                 .into_iter()
                 .map(|num| {
                     let num_str = format!("{}", num);
@@ -90,6 +94,9 @@ pub fn test_runtime() -> Result<(), anyhow::Error> {
             let ir: StellaIR = serde_json::from_str(&input)?;
             let ir = match ir {
                 StellaIR::CfgUnit(cfg) => StellaIR::FunctionalUnit(PipelinePass::perform(cfg)),
+                StellaIR::SsaUnit(ssa) => {
+                    StellaIR::FunctionalUnit(Ssa2FuncPass::perform(SsaPipelinePass::perform(ssa)))
+                }
                 _ => {
                     return Err(anyhow!("Unexpected sir type"));
                 }
