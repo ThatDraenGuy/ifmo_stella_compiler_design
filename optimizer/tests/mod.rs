@@ -6,6 +6,8 @@ mod sccp;
 mod ssa2cfg;
 mod ssa2func;
 
+mod runtime;
+
 pub mod utils {
     use std::{
         fs::{self, read_to_string},

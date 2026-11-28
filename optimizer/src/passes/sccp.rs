@@ -147,11 +147,6 @@ fn perform_sccp(
                 {
                     return Fact::Unknown;
                 }
-                if matches!(op, ScalarOp::Div | ScalarOp::Rem)
-                    && matches!(&args[1], Operand::I64(int) if *int != 0)
-                {
-                    return Fact::Any;
-                }
                 match op {
                     ScalarOp::Copy => fact_from_operand(&args[0]),
                     ScalarOp::Add => {
@@ -172,12 +167,20 @@ fn perform_sccp(
                     ScalarOp::Div => {
                         let a = fact_from_operand(&args[0]).unwrap_int();
                         let b = fact_from_operand(&args[1]).unwrap_int();
-                        Fact::wrap_int(a.wrapping_div(b))
+                        if b == 0 {
+                            Fact::Any
+                        } else {
+                            Fact::wrap_int(a.wrapping_div(b))
+                        }
                     }
                     ScalarOp::Rem => {
                         let a = fact_from_operand(&args[0]).unwrap_int();
                         let b = fact_from_operand(&args[1]).unwrap_int();
-                        Fact::wrap_int(a.wrapping_rem(b))
+                        if b == 0 {
+                            Fact::Any
+                        } else {
+                            Fact::wrap_int(a.wrapping_rem(b))
+                        }
                     }
                     ScalarOp::Lt => {
                         let a = fact_from_operand(&args[0]).unwrap_int();

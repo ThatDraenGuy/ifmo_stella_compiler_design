@@ -71,9 +71,10 @@ fn perform_dce(ssa_blocks: Vec<SsaBlock>, params: &[Binding], entry: &Identifier
         match instr {
             Instr::Scalar(scalar) => {
                 if matches!(scalar.op, ScalarOp::Div | ScalarOp::Rem)
-                    && matches!(&scalar.args[1], Operand::I64(int) if *int != 0)
+                    && !matches!(&scalar.args[1], Operand::I64(int) if *int != 0)
                 {
-                    // div/rem с нелитарельным нулём во втором аргументе
+                    // div/rem, второй аргумент которого не является ненулевым литералом
+                    // (т.е. литерально равен нулю или равен переменной, которая может быть равна нулю потенциально)
                     dce_roots.insert(key);
                 }
             }

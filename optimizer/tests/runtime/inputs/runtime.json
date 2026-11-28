@@ -1,0 +1,7 @@
+{
+    "entry": "main",
+    "args": [
+        "bool",
+        "i64"
+    ]
+}
